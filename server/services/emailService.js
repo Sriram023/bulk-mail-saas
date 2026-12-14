@@ -1,34 +1,33 @@
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
-const createTransporter = () => {
-  const { EMAIL, PASSWORD } = process.env;
+const getResendClient = () => {
+  const { RESEND_API_KEY } = process.env;
 
-  if (!EMAIL || !PASSWORD) {
-    throw new Error("Email credentials are missing from .env");
+  if (!RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is missing from environment variables.");
   }
 
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: EMAIL,
-      pass: PASSWORD,
-    },
-  });
+  return new Resend(RESEND_API_KEY);
+};
+
+const getSenderEmail = () => {
+  const sender = process.env.RESEND_FROM_EMAIL;
+
+  if (!sender) {
+    throw new Error("RESEND_FROM_EMAIL is missing from environment variables.");
+  }
+
+  return sender;
 };
 
 const verifyEmailConnection = async () => {
-  const transporter = createTransporter();
+  getResendClient();
+  getSenderEmail();
 
-  try {
-    await transporter.verify();
-
-    return {
-      success: true,
-      message: "Email connection verified successfully.",
-    };
-  } finally {
-    transporter.close();
-  }
+  return {
+    success: true,
+    message: "Resend configuration loaded successfully.",
+  };
 };
 
 const sendEmail = async ({ to, subject, text }) => {
@@ -36,39 +35,27 @@ const sendEmail = async ({ to, subject, text }) => {
     throw new Error("Recipient, subject, and message are required.");
   }
 
-  const transporter = createTransporter();
+  const resend = getResendClient();
+  const from = getSenderEmail();
 
-  try {
-    const result = await transporter.sendMail({
-      from: process.env.EMAIL,
-      to,
-      subject,
-      text,
-    });
+  const { data, error } = await resend.emails.send({
+    from,
+    to,
+    subject,
+    text,
+  });
 
-    const accepted = result.accepted || [];
-    const rejected = result.rejected || [];
-
-    const recipientAccepted = accepted.some(
-      (email) => String(email).toLowerCase() === String(to).toLowerCase()
-    );
-
-    if (!recipientAccepted) {
-      throw new Error(
-        `Gmail did not accept recipient ${to}. Rejected: ${rejected.join(", ") || "Unknown"}`
-      );
-    }
-
-    return {
-      success: true,
-      messageId: result.messageId,
-      accepted,
-      rejected,
-      response: result.response,
-    };
-  } finally {
-    transporter.close();
+  if (error) {
+    throw new Error(error.message || "Resend email delivery failed.");
   }
+
+  return {
+    success: true,
+    messageId: data.id,
+    accepted: [to],
+    rejected: [],
+    response: "Email accepted by Resend.",
+  };
 };
 
 const sendBulkEmails = async ({ recipients, subject, text, onResult }) => {
@@ -76,63 +63,54 @@ const sendBulkEmails = async ({ recipients, subject, text, onResult }) => {
     throw new Error("At least one recipient is required.");
   }
 
-  const transporter = createTransporter();
+  const resend = getResendClient();
+  const from = getSenderEmail();
+
   const results = [];
 
-  try {
-    for (const recipient of recipients) {
-      let result;
+  for (const recipient of recipients) {
+    let result;
 
-      try {
-        const response = await transporter.sendMail({
-          from: process.env.EMAIL,
-          to: recipient,
-          subject,
-          text,
-        });
+    try {
+      const { data, error } = await resend.emails.send({
+        from,
+        to: recipient,
+        subject,
+        text,
+      });
 
-        const accepted = response.accepted || [];
-
-        const recipientAccepted = accepted.some(
-          (email) =>
-            String(email).toLowerCase() === String(recipient).toLowerCase()
-        );
-
-        if (!recipientAccepted) {
-          throw new Error("Gmail did not accept this recipient.");
-        }
-
-        result = {
-          email: recipient,
-          success: true,
-          messageId: response.messageId,
-          errorMessage: "",
-        };
-      } catch (error) {
-        result = {
-          email: recipient,
-          success: false,
-          messageId: "",
-          errorMessage: error.message || "Email delivery failed.",
-        };
+      if (error) {
+        throw new Error(error.message || "Resend delivery failed.");
       }
 
-      results.push(result);
-
-      if (typeof onResult === "function") {
-        await onResult(result);
-      }
+      result = {
+        email: recipient,
+        success: true,
+        messageId: data.id,
+        errorMessage: "",
+      };
+    } catch (error) {
+      result = {
+        email: recipient,
+        success: false,
+        messageId: "",
+        errorMessage: error.message || "Email delivery failed.",
+      };
     }
 
-    return {
-      total: results.length,
-      sent: results.filter((item) => item.success).length,
-      failed: results.filter((item) => !item.success).length,
-      results,
-    };
-  } finally {
-    transporter.close();
+    results.push(result);
+
+    if (typeof onResult === "function") {
+      await onResult(result);
+    }
   }
+
+  return {
+    total: results.length,
+    sent: results.filter((item) => item.success).length,
+    failed: results.filter((item) => !item.success).length,
+    results,
+  };
 };
 
 module.exports = {
