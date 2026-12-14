@@ -2566,3 +2566,22 @@ button:active {
 .profile-row small {
   color: #aab7c8;
 }
+/* CREATE CAMPAIGN — DARK MODE INPUT FIX */
+
+:root[data-theme="dark"] .editor-panel .form-field input,
+:root[data-theme="dark"] .editor-panel .form-field textarea {
+  background: #17243a !important;
+  color: #f1f5fb !important;
+  border: 1px solid #34445c !important;
+}
+
+:root[data-theme="dark"] .editor-panel .form-field input::placeholder,
+:root[data-theme="dark"] .editor-panel .form-field textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .editor-panel .form-field input:focus,
+:root[data-theme="dark"] .editor-panel .form-field textarea:focus {
+  border-color: var(--accent) !important;
+}
