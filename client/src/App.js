@@ -290,7 +290,7 @@ const handlePlanChange = (plan) => {
       handleBrowserNavigation
     );
   };
-}, []);
+}, [activePage]);
 
   // ==========================================
   // AUTHENTICATION CHECK
