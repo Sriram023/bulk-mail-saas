@@ -2620,3 +2620,35 @@ button:active {
   background: #263b5c !important;
   color: #9db1ff !important;
 }
+/* HEADER THEME TOGGLE — DARK MODE FIX */
+
+:root[data-theme="dark"] .theme-toggle {
+  background: #17243a !important;
+  color: #f1f5fb !important;
+  border: 1px solid #34445c !important;
+}
+
+:root[data-theme="dark"] .theme-toggle:hover {
+  background: #233653 !important;
+  border-color: #8298ff !important;
+}
+
+:root[data-theme="dark"] .theme-toggle span {
+  color: #f1f5fb !important;
+}
+/* SIDEBAR THEME TOGGLE — LIGHT MODE FIX */
+
+:root:not([data-theme="dark"]) .sidebar .theme-toggle {
+  background: #e9eef7 !important;
+  color: #263348 !important;
+  border: 1px solid #d5deeb !important;
+}
+
+:root:not([data-theme="dark"]) .sidebar .theme-toggle:hover {
+  background: #dce5f2 !important;
+  border-color: #536fe8 !important;
+}
+
+:root:not([data-theme="dark"]) .sidebar .theme-toggle span {
+  color: #263348 !important;
+}
