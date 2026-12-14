@@ -294,15 +294,10 @@ router.post("/campaigns/:id/send", protect, async (req, res) => {
       });
     }
 
-    // Find only subscribed contacts.
-    const subscribedContacts = await Contact.find({
-      email: { $in: campaign.emails },
-      status: "Subscribed",
-    }).select("email");
+     // Send to all valid campaign recipients, regardless of Contacts membership.
+      const recipients = campaign.emails;
 
-    const recipients = subscribedContacts.map(
-      (contact) => contact.email
-    );
+      campaign.skippedCount = 0;
 
     campaign.skippedCount =
       campaign.emails.length - recipients.length;
