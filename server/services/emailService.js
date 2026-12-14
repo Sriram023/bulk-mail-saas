@@ -1,70 +1,113 @@
-const { Resend } = require("resend");
+const { google } = require("googleapis");
 
-const getResendClient = () => {
-  const { RESEND_API_KEY } = process.env;
+const getGmailClient = () => {
+  const {
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_REDIRECT_URI,
+    GOOGLE_REFRESH_TOKEN,
+  } = process.env;
 
-  if (!RESEND_API_KEY) {
-    throw new Error("RESEND_API_KEY is missing from environment variables.");
+  if (
+    !GOOGLE_CLIENT_ID ||
+    !GOOGLE_CLIENT_SECRET ||
+    !GOOGLE_REDIRECT_URI ||
+    !GOOGLE_REFRESH_TOKEN
+  ) {
+    throw new Error("Gmail API environment variables are missing.");
   }
 
-  return new Resend(RESEND_API_KEY);
+  const oauth2Client = new google.auth.OAuth2(
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_REDIRECT_URI
+  );
+
+  oauth2Client.setCredentials({
+    refresh_token: GOOGLE_REFRESH_TOKEN,
+  });
+
+  return google.gmail({
+    version: "v1",
+    auth: oauth2Client,
+  });
 };
 
-const getSenderEmail = () => {
-  const sender = process.env.RESEND_FROM_EMAIL;
+const createRawEmail = (to, subject, text) => {
+  const encodedSubject = Buffer.from(subject, "utf8").toString("base64");
 
-  if (!sender) {
-    throw new Error("RESEND_FROM_EMAIL is missing from environment variables.");
-  }
+  const encodedMessage = Buffer.from(text, "utf8").toString("base64");
 
-  return sender;
+  const message = [
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${encodedSubject}?=`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodedMessage,
+  ].join("\r\n");
+
+  return Buffer.from(message)
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 };
 
 const verifyEmailConnection = async () => {
-  getResendClient();
-  getSenderEmail();
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URI
+  );
+
+  oauth2Client.setCredentials({
+    refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
+  });
+
+  await oauth2Client.getAccessToken();
 
   return {
     success: true,
-    message: "Resend configuration loaded successfully.",
+    message: "Gmail API connected successfully.",
   };
 };
 
 const sendEmail = async ({ to, subject, text }) => {
   if (!to || !subject || !text) {
-    throw new Error("Recipient, subject, and message are required.");
+    throw new Error("Recipient, subject and message are required.");
   }
 
-  const resend = getResendClient();
-  const from = getSenderEmail();
+  const gmail = getGmailClient();
 
-  const { data, error } = await resend.emails.send({
-    from,
-    to,
-    subject,
-    text,
+  const raw = createRawEmail(to, subject, text);
+
+  const response = await gmail.users.messages.send({
+    userId: "me",
+    requestBody: {
+      raw,
+    },
   });
-
-  if (error) {
-    throw new Error(error.message || "Resend email delivery failed.");
-  }
 
   return {
     success: true,
-    messageId: data.id,
+    messageId: response.data.id,
     accepted: [to],
     rejected: [],
-    response: "Email accepted by Resend.",
+    response: "Email sent successfully through Gmail API.",
   };
 };
 
-const sendBulkEmails = async ({ recipients, subject, text, onResult }) => {
+const sendBulkEmails = async ({
+  recipients,
+  subject,
+  text,
+  onResult,
+}) => {
   if (!Array.isArray(recipients) || recipients.length === 0) {
     throw new Error("At least one recipient is required.");
   }
-
-  const resend = getResendClient();
-  const from = getSenderEmail();
 
   const results = [];
 
@@ -72,21 +115,16 @@ const sendBulkEmails = async ({ recipients, subject, text, onResult }) => {
     let result;
 
     try {
-      const { data, error } = await resend.emails.send({
-        from,
+      const response = await sendEmail({
         to: recipient,
         subject,
         text,
       });
 
-      if (error) {
-        throw new Error(error.message || "Resend delivery failed.");
-      }
-
       result = {
         email: recipient,
         success: true,
-        messageId: data.id,
+        messageId: response.messageId,
         errorMessage: "",
       };
     } catch (error) {
