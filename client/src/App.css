@@ -2585,3 +2585,38 @@ button:active {
 :root[data-theme="dark"] .editor-panel .form-field textarea:focus {
   border-color: var(--accent) !important;
 }
+/* CREATE CAMPAIGN — DARK MODE HOVER AND LABEL FIX */
+
+/* Make all three form labels visible */
+:root[data-theme="dark"] .editor-panel .form-field label {
+  color: #e2e8f0 !important;
+}
+
+/* CSV upload area */
+:root[data-theme="dark"] .editor-panel .dropzone {
+  background: #17243a !important;
+  border-color: #465773 !important;
+  color: #f1f5fb !important;
+}
+
+/* CSV upload hover */
+:root[data-theme="dark"] .editor-panel .dropzone:hover,
+:root[data-theme="dark"] .editor-panel .dropzone.drag-active {
+  background: #233653 !important;
+  border-color: #718cff !important;
+}
+
+/* CSV upload text */
+:root[data-theme="dark"] .editor-panel .dropzone h3 {
+  color: #f1f5fb !important;
+}
+
+:root[data-theme="dark"] .editor-panel .dropzone p {
+  color: #b8c5d8 !important;
+}
+
+/* Upload icon */
+:root[data-theme="dark"] .editor-panel .upload-icon {
+  background: #263b5c !important;
+  color: #9db1ff !important;
+}
