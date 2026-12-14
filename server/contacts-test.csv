@@ -1,0 +1,16 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Content-Type: text/csv; charset=utf-8
+Content-Disposition: attachment; filename="bulkmail-contacts.csv"
+Content-Length: 585
+ETag: W/"249-2DU7wCAbcRiEKiKH72OJR0+e2yE"
+Date: Fri, 11 Dec 2026 15:59:33 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+﻿"name","email","phone","company","groups","tags","status","source","createdAt"
+"Bob","bob@example.com","9876543211","XYZ Ltd","Leads","Interested","Subscribed","CSV","2026-12-11T07:13:52.371Z"
+"Charlie","charlie@example.com","9876543212","Tech Ltd","Premium Customers","VIP","Subscribed","CSV","2026-12-11T07:13:52.371Z"
+"Alice","alice@example.com","9876543210","ABC Ltd","Premium Customers","New","Subscribed","CSV","2026-12-11T07:13:52.368Z"
+"John Doe","john@example.com","9876543210","Tech Solutions","Premium Customers","New","Subscribed","Manual","2026-12-11T07:03:16.332Z"

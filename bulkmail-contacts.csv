@@ -1,0 +1,5 @@
+﻿"name","email","phone","company","groups","tags","status","source","createdAt"
+"Bob","bob@example.com","9876543211","XYZ Ltd","Leads","Interested","Subscribed","CSV","2026-12-11T07:13:52.371Z"
+"Charlie","charlie@example.com","9876543212","Tech Ltd","Customers","VIP","Subscribed","CSV","2026-12-11T07:13:52.371Z"
+"Alice","alice@example.com","9876543210","ABC Ltd","Customers","New","Subscribed","CSV","2026-12-11T07:13:52.368Z"
+"John Doe","john@example.com","9876543210","Tech Solutions","Customers","New","Subscribed","Manual","2026-12-11T07:03:16.332Z"

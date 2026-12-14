@@ -1,0 +1,4 @@
+name,email,phone,company,groups,tags
+Alice,alice@example.com,9876543210,ABC Ltd,Customers,New
+Bob,bob@example.com,9876543211,XYZ Ltd,Leads,Interested
+Charlie,charlie@example.com,9876543212,Tech Ltd,Customers,VIP
